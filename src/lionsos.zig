@@ -320,6 +320,18 @@ pub const FileSystem = struct {
         }
 
         pub fn connect(ram: *Ram) void {
+            // The current RAM filesystem server is a Unikraft PD. Unlike an
+            // ordinary Microkit program, it requires a separate mapped region
+            // from which the Carrels platform initialises its heap allocator.
+            const heap = Mr.create(ram.fs.allocator, fmt(ram.fs.allocator, "{s}_heap", .{ram.fs.fs.name}), 0x400_0000, .{});
+            ram.fs.sdf.addMemoryRegion(heap);
+            // These setvars form the system-description side of the Unikraft
+            // RAMFS boot ABI: Microkit writes the map's actual address and size
+            // into the server ELF, avoiding duplicate constants in the guest.
+            ram.fs.fs.addMap(.create(heap, 0x2_0000_0000, .rw, .{
+                .setvar_vaddr = "carrels_heap_base",
+                .setvar_size = "carrels_heap_size",
+            }));
             ram.fs.connect(.{});
         }
 
