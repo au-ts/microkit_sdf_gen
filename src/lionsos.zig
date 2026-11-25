@@ -312,6 +312,22 @@ pub const FileSystem = struct {
         }
     };
 
+    pub const Ram = struct {
+        fs: FileSystem,
+
+        pub fn init(allocator: Allocator, sdf: *SystemDescription, server: *Pd, client: *Pd) FileSystem.Error!Ram {
+            return .{ .fs = try FileSystem.init(allocator, sdf, server, client, .{}) };
+        }
+
+        pub fn connect(ram: *Ram) void {
+            ram.fs.connect(.{});
+        }
+
+        pub fn serialiseConfig(ram: *Ram, prefix: []const u8) !void {
+            try ram.fs.serialiseConfig(prefix);
+        }
+    };
+
     pub const VmFs = struct {
         fs: FileSystem,
         data: ConfigResources.Fs,

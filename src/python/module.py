@@ -350,6 +350,12 @@ libsdfgen.sdfgen_lionsos_fs_fat_connect.restype = c_bool
 libsdfgen.sdfgen_lionsos_fs_fat_connect.argtypes = [c_void_p]
 libsdfgen.sdfgen_lionsos_fs_fat_serialise_config.restype = c_bool
 libsdfgen.sdfgen_lionsos_fs_fat_serialise_config.argtypes = [c_void_p, c_char_p]
+libsdfgen.sdfgen_lionsos_fs_ram.restype = c_void_p
+libsdfgen.sdfgen_lionsos_fs_ram.argtypes = [c_void_p, c_void_p, c_void_p]
+libsdfgen.sdfgen_lionsos_fs_ram_connect.restype = c_bool
+libsdfgen.sdfgen_lionsos_fs_ram_connect.argtypes = [c_void_p]
+libsdfgen.sdfgen_lionsos_fs_ram_serialise_config.restype = c_bool
+libsdfgen.sdfgen_lionsos_fs_ram_serialise_config.argtypes = [c_void_p, c_char_p]
 libsdfgen.sdfgen_lionsos_fs_nfs.restype = c_void_p
 libsdfgen.sdfgen_lionsos_fs_nfs.argtypes = [
     c_void_p,
@@ -1609,6 +1615,21 @@ class Vmm:
 
 class LionsOs:
     class FileSystem:
+        class Ram:
+            def __init__(self, sdf, fs, client):
+                self.fs_pd = fs
+                self._obj = libsdfgen.sdfgen_lionsos_fs_ram(sdf._obj, fs._obj, client._obj)
+                if self._obj is None:
+                    raise Exception("failed to create RAM file system")
+
+            def connect(self) -> bool:
+                return libsdfgen.sdfgen_lionsos_fs_ram_connect(self._obj)
+
+            def serialise_config(self, output_dir: str) -> bool:
+                return libsdfgen.sdfgen_lionsos_fs_ram_serialise_config(
+                    self._obj, c_char_p(output_dir.encode("utf-8"))
+                )
+
         class Fat:
             _obj: c_void_p
 

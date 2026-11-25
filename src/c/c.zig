@@ -1193,6 +1193,24 @@ export fn sdfgen_lionsos_fs_fat(c_sdf: *align(8) anyopaque, c_fs: *align(8) anyo
     return fs;
 }
 
+export fn sdfgen_lionsos_fs_ram(c_sdf: *align(8) anyopaque, c_fs: *align(8) anyopaque, c_client: *align(8) anyopaque) ?*anyopaque {
+    const ram = allocator.create(lionsos.FileSystem.Ram) catch @panic("OOM");
+    ram.* = lionsos.FileSystem.Ram.init(allocator, @ptrCast(c_sdf), @ptrCast(c_fs), @ptrCast(c_client)) catch return null;
+    return ram;
+}
+
+export fn sdfgen_lionsos_fs_ram_connect(system: *align(8) anyopaque) bool {
+    const ram: *lionsos.FileSystem.Ram = @ptrCast(system);
+    ram.connect();
+    return true;
+}
+
+export fn sdfgen_lionsos_fs_ram_serialise_config(system: *align(8) anyopaque, output_dir: [*c]u8) bool {
+    const ram: *lionsos.FileSystem.Ram = @ptrCast(system);
+    ram.serialiseConfig(std.mem.span(output_dir)) catch return false;
+    return true;
+}
+
 export fn sdfgen_lionsos_fs_fat_connect(system: *align(8) anyopaque) bool {
     const fat: *lionsos.FileSystem.Fat = @ptrCast(system);
     fat.connect() catch |e| {
