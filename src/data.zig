@@ -407,6 +407,34 @@ pub const Resources = struct {
             size_bits: u8,
         };
 
+        pub const MaxConnRegions = 3;
+        pub const MaxClientConns = 4;
+        pub const MaxSpares = 32;
+
+        /// A connection a client has, which a process forked from it gets its own copy of.
+        /// Must match pager_conn_template_t.
+        pub const ConnTemplate = extern struct {
+            /// Pager.ConnKind
+            kind: u8,
+            /// The channel the client, and every process forked from it, signals the peer on.
+            client_id: u8,
+            num_regions: u8,
+            /// Where the client maps the connection's regions, in config order.
+            regions: [MaxConnRegions]Region,
+        };
+
+        /// A connection the peer was configured with that no PD is on the other end of,
+        /// for the pager to hand to a forked process. Must match pager_spare_conn_t.
+        pub const SpareConn = extern struct {
+            kind: u8,
+            peer: u8,
+            peer_id: u8,
+            num_regions: u8,
+            mac_addr: [6]u8,
+            frames: [MaxConnRegions]u32,
+            num_frames: [MaxConnRegions]u32,
+        };
+
         pub const ClientConnection = extern struct {
             /// PPC channel, pager end
             id: u8,
@@ -415,8 +443,15 @@ pub const Resources = struct {
             /// PPC channel, client end. A process forked from this client runs the same
             /// ELF, so this is the slot of its own CSpace its libc PPCs the pager on.
             client_id: u8,
+            /// Scheduling parameters a forked process inherits from this client.
+            priority: u8,
             mmap_base: u64,
             brk_base: u64,
+            /// In microseconds, as the SDF gives them.
+            budget: u64,
+            period: u64,
+            num_conns: u8,
+            conns: [MaxClientConns]ConnTemplate,
         };
 
         pub const Server = extern struct {
@@ -433,9 +468,14 @@ pub const Resources = struct {
             elf_caps: CNode,
             frame_copies: CNode,
             pager_caps: CNode,
+            /// Frame caps of every spare connection's regions.
+            connection_frames: CNode,
             sched_control: u8,
             num_clients: u8,
             clients: [MaxClients]ClientConnection,
+            num_peers: u8,
+            num_spares: u8,
+            spares: [MaxSpares]SpareConn,
         };
 
         pub const Client = extern struct {
@@ -445,6 +485,27 @@ pub const Resources = struct {
             mmap_base: u64,
             brk_base: u64,
         };
+
+        comptime {
+            const expect = struct {
+                fn size(comptime T: type, comptime n: usize) void {
+                    if (@sizeOf(T) != n) {
+                        @compileError(std.fmt.comptimePrint(
+                            "@sizeOf({s}) is {d}, lions/pager/config.h says {d}",
+                            .{ @typeName(T), @sizeOf(T), n },
+                        ));
+                    }
+                }
+            };
+            expect.size(ConnTemplate, 56);
+            expect.size(SpareConn, 36);
+            expect.size(ClientConnection, 272);
+            expect.size(Server, 3944);
+            expect.size(Client, 32);
+            std.debug.assert(@offsetOf(Server, "num_clients") == 59);
+            std.debug.assert(@offsetOf(Server, "clients") == 64);
+            std.debug.assert(@offsetOf(Server, "num_spares") == 2785);
+        }
     };
 
     pub const Nfs = extern struct {

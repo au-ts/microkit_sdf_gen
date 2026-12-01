@@ -434,6 +434,10 @@ pub const Pager = struct {
 
     const sched_control_slot = 9;
 
+    /// BUDGET_DEFAULT in the Microkit tool's sdf/consts.rs, in microseconds. A PD with no
+    /// explicit budget gets this, and its period defaults to its budget.
+    const default_budget: u64 = 1000;
+
     pub const Options = struct {
         /// Scratch memory for folio metadata and the shadow page tables
         memory_size: usize = 0x2000000,
@@ -534,13 +538,18 @@ pub const Pager = struct {
             // can use what fault() hands it to index its per-client state directly.
             const fault_id = try pager.addFaultClient(client, @intCast(i));
 
-            system.server_config.clients[i] = .{
+            // The pager gives a forked process the same scheduling parameters as the
+            // client it came from, so it needs the defaults the SDF applies here too.
+            system.server_config.clients[i] = std.mem.zeroInit(ConfigResources.Pager.ClientConnection, .{
                 .id = ch.pd_a_id,
                 .fault_id = fault_id,
                 .client_id = ch.pd_b_id,
+                .priority = client.priority orelse Pd.DEFAULT_PRIORITY,
                 .mmap_base = system.mmap_base,
                 .brk_base = system.brk_base,
-            };
+                .budget = if (client.budget) |b| @as(u64, b) else default_budget,
+                .period = if (client.period) |p| @as(u64, p) else if (client.budget) |b| @as(u64, b) else default_budget,
+            });
             system.client_configs.items[i] = .{
                 .id = ch.pd_b_id,
                 .mmap_base = system.mmap_base,
