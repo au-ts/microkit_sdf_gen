@@ -259,6 +259,11 @@ export fn sdfgen_pd_set_passive(c_pd: *align(8) anyopaque, passive: bool) void {
     pd.passive = passive;
 }
 
+export fn sdfgen_pd_set_fpu(c_pd: *align(8) anyopaque, fpu: bool) void {
+    const pd: *Pd = @ptrCast(c_pd);
+    pd.fpu = fpu;
+}
+
 export fn sdfgen_pd_set_virtual_machine(c_pd: *align(8) anyopaque, c_vm: *align(8) anyopaque) bool {
     const pd: *Pd = @ptrCast(c_pd);
     const vm: *Vm = @ptrCast(c_vm);

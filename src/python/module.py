@@ -59,6 +59,8 @@ libsdfgen.sdfgen_pd_set_period.restype = None
 libsdfgen.sdfgen_pd_set_period.argtypes = [c_void_p, c_uint32]
 libsdfgen.sdfgen_pd_set_passive.restype = None
 libsdfgen.sdfgen_pd_set_passive.argtypes = [c_void_p, c_uint8]
+libsdfgen.sdfgen_pd_set_fpu.restype = None
+libsdfgen.sdfgen_pd_set_fpu.argtypes = [c_void_p, c_bool]
 libsdfgen.sdfgen_pd_set_stack_size.restype = None
 libsdfgen.sdfgen_pd_set_stack_size.argtypes = [c_void_p, c_uint32]
 libsdfgen.sdfgen_pd_set_cpu.restype = None
@@ -537,6 +539,7 @@ class SystemDescription:
             budget: Optional[int] = None,
             period: Optional[int] = None,
             passive: Optional[bool] = None,
+            fpu: Optional[bool] = None,
             stack_size: Optional[int] = None,
             cpu: Optional[int] = None,
             template: bool = False,
@@ -557,6 +560,8 @@ class SystemDescription:
                 libsdfgen.sdfgen_pd_set_period(self._obj, period)
             if passive is not None:
                 libsdfgen.sdfgen_pd_set_passive(self._obj, passive)
+            if fpu is not None:
+                libsdfgen.sdfgen_pd_set_fpu(self._obj, fpu)
             if stack_size is not None:
                 libsdfgen.sdfgen_pd_set_stack_size(self._obj, stack_size)
             if cpu is not None:

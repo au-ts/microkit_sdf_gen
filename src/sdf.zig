@@ -526,6 +526,7 @@ pub const SystemDescription = struct {
         budget: ?u32,
         period: ?u32,
         passive: ?bool,
+        fpu: ?bool,
         stack_size: ?u32,
         /// BootInfo mappings
         boot_infos: ArrayList(BootInfo),
@@ -576,6 +577,7 @@ pub const SystemDescription = struct {
 
         pub const Options = struct {
             passive: ?bool = null,
+            fpu: ?bool = null,
             priority: ?u8 = null,
             budget: ?u32 = null,
             period: ?u32 = null,
@@ -608,6 +610,7 @@ pub const SystemDescription = struct {
                 .setvars = ArrayList(SetVar).init(allocator),
                 .priority = options.priority,
                 .passive = options.passive,
+                .fpu = options.fpu,
                 .budget = options.budget,
                 .period = options.period,
                 .arm_smc = options.arm_smc,
@@ -827,6 +830,10 @@ pub const SystemDescription = struct {
 
             if (pd.passive) |passive| {
                 try std.fmt.format(writer, " passive=\"{}\"", .{passive});
+            }
+
+            if (pd.fpu) |fpu| {
+                try std.fmt.format(writer, " fpu=\"{}\"", .{fpu});
             }
 
             if (pd.stack_size) |stack_size| {

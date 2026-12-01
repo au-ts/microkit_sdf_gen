@@ -61,6 +61,7 @@ void sdfgen_pd_set_sym_emit(void *pd, bool sym_emit);
 void sdfgen_pd_set_delegatee(void *pd, bool delegatee);
 void sdfgen_pd_set_allow_delegation(void *pd, bool allow_delegation);
 void sdfgen_pd_set_passive(void *pd, bool passive);
+void sdfgen_pd_set_fpu(void *pd, bool fpu);
 bool sdfgen_pd_set_virtual_machine(void *pd, void *vm);
 
 void *sdfgen_vm_create(char *name, void **vcpus, uint32_t num_vcpus);
